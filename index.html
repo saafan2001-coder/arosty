@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عروستي — Saafan's Game night</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255, 94, 98, 0.16), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(123, 97, 255, 0.18), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(255, 184, 0, 0.16), transparent 44%),
+        #fffaf5;
+    }
+    .font-latin { font-family: 'Plus Jakarta Sans', sans-serif; }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+    @keyframes celebratePop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.16); }
+      70% { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+    @keyframes drumPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes deltaFloat {
+      0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+      20% { opacity: 1; transform: translateY(-6px) scale(1.08); }
+      100% { opacity: 0; transform: translateY(-32px) scale(0.95); }
+    }
+    .anim-pop { animation: popIn 0.35s ease-out forwards; }
+    .anim-shake { animation: shakeWrong 0.45s ease-in-out; }
+    .anim-win { animation: celebratePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .anim-drum { animation: drumPulse 0.25s infinite; }
+    .delta-float { animation: deltaFloat 1.1s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen text-[#282240] flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="w-full max-w-6xl mx-auto px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button type="button" id="homeBtn" class="px-3.5 py-1.5 rounded-full bg-white border border-[#282240]/15 text-xs font-extrabold text-[#585070] hover:text-[#282240] shadow-sm transition">
+        الرئيسية
+      </button>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-xl font-black tracking-tight">عروستي</span>
+          <span class="text-[11px] font-latin font-extrabold px-2.5 py-0.5 rounded-full bg-[#7B61FF]/10 text-[#7B61FF]">Saafan's Game night</span>
+        </div>
+        <p id="headerSubtitle" class="text-[11px] font-bold text-[#585070]">لعبة التخمين والتلميحات المتدرجة</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 text-xs font-extrabold">
+      <span id="roundPill" class="hidden px-3.5 py-1.5 rounded-full bg-white border border-[#282240]/10 shadow-sm">
+        سؤال 1 / 12
+      </span>
+      <span id="tierPill" class="hidden px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800">
+        MID
+      </span>
+      <button type="button" id="soundToggleBtn" class="px-3.5 py-1.5 rounded-full bg-[#282240] text-white hover:bg-[#3d3561] transition">
+        🔊 الصوت: شغال
+      </button>
+    </div>
+  </header>
+
+  <!-- 1. INTRO & CATEGORY SCREEN -->
+  <section id="introScreen" class="flex-1 w-full max-w-5xl mx-auto px-5 py-6 flex flex-col justify-center anim-pop">
+    <div class="bg-white rounded-[2.4rem] p-7 sm:p-10 border border-[#282240]/10 shadow-[0_24px_70px_rgba(40,34,64,0.09)] text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FF5E62]/10 text-[#FF5E62] text-xs font-black mb-4">
+        5 تلميحات • 60 ثانية • رول طبول وحسم مباشر
+      </div>
+      <h1 class="text-4xl sm:text-6xl font-black mb-3">
+        لعبة <span class="text-[#7B61FF]">عروستي</span>
+      </h1>
+      <p class="text-sm sm:text-base font-bold text-[#585070] max-w-2xl mx-auto mb-8 leading-relaxed">
+        اختار الفئة اللي هتبدأوا بيها. كل سؤال فيه <strong>5 تلميحات</strong> بتبدأ بعيدة وصعبة وتقرّب شوية شوية — واللي يضغط البازر الفعلي يكتب إجابته.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 text-right">
+        <button type="button" data-cat="celebrities" class="cat-card group p-5 rounded-3xl border-2 border-[#7B61FF] bg-[#f5f3ff] shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="text-3xl mb-3">🌟</div>
+            <h2 class="text-lg font-black mb-1">مشاهير</h2>
+            <p class="text-xs font-bold text-[#585070] leading-relaxed">شخصيات فنية، رياضية، وتاريخية مع قبول اللقب للمعروفين جداً.</p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-black text-[#7B61FF]">Celebrities →</span>
+        </button>
+
+        <button type="button" data-cat="food" class="cat-card group p-5 rounded-3xl border-2 border-[#282240]/10 bg-white hover:border-[#FF5E62]/50 transition flex flex-col justify-between">
+          <div>
+            <div class="text-3xl mb-3">🍽️</div>
+            <h2 class="text-lg font-black mb-1">أكلات</h2>
+            <p class="text-xs font-bold text-[#585070] leading-relaxed">أطباق مصرية وعالمية، حلويات، ومكونات بتلمح من بعيد.</p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-black text-[#FF5E62]">Food →</span>
+        </button>
+
+        <button type="button" data-cat="jobs" class="cat-card group p-5 rounded-3xl border-2 border-[#282240]/10 bg-white hover:border-amber-400 transition flex flex-col justify-between">
+          <div>
+            <div class="text-3xl mb-3">💼</div>
+            <h2 class="text-lg font-black mb-1">مهن ووظائف</h2>
+            <p class="text-xs font-bold text-[#585070] leading-relaxed">أدوات، كواليس، ومواقف يومية من تخصصات مختلفة.</p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-black text-amber-600">Jobs →</span>
+        </button>
+
+        <button type="button" data-cat="historical" class="cat-card group p-5 rounded-3xl border-2 border-[#282240]/10 bg-white hover:border-emerald-500 transition flex flex-col justify-between">
+          <div>
+            <div class="text-3xl mb-3">🏛️</div>
+            <h2 class="text-lg font-black mb-1">أحداث تاريخية</h2>
+            <p class="text-xs font-bold text-[#585070] leading-relaxed">محطات غيرت الخريطة، اتفاقيات، وبدايات مفصلية.</p>
+          </div>
+          <span class="mt-4 inline-block text-[11px] font-black text-emerald-600">Historical Events →</span>
+        </button>
+      </div>
+
+      <button type="button" id="toTeamsBtn" class="px-10 py-4 rounded-2xl bg-gradient-to-r from-[#FF5E62] via-[#FFB800] to-[#7B61FF] text-white font-black text-lg shadow-xl hover:scale-[1.03] active:scale-95 transition">
+        التالي: اختيار الفرق ←
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. TEAMS SETUP SCREEN -->
+  <section id="teamsScreen" class="hidden flex-1 w-full max-w-4xl mx-auto px-5 py-6 flex flex-col justify-center anim-pop">
+    <div class="bg-white rounded-[2.4rem] p-7 sm:p-10 border border-[#282240]/10 shadow-[0_24px_70px_rgba(40,34,64,0.09)]">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <span id="selectedCatBadge" class="inline-block text-xs font-black px-3 py-1 rounded-full bg-[#7B61FF]/10 text-[#7B61FF] mb-2">الفئة: مشاهير</span>
+          <h2 class="text-3xl font-black">إعداد الفرق</h2>
+          <p class="text-sm font-bold text-[#585070]">ابدأ بفريقين، وممكن تضيف فرق إضافية لحد 6 فرق.</p>
+        </div>
+        <button type="button" id="addTeamBtn" class="px-4 py-2.5 rounded-2xl bg-[#282240] text-white text-sm font-extrabold hover:bg-[#3d3561] transition">
+          + إضافة فريق
+        </button>
+      </div>
+
+      <div id="teamsList" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" id="backToIntroBtn" class="px-6 py-3.5 rounded-2xl bg-[#f1eef9] text-[#282240] font-extrabold text-sm hover:bg-[#e5e0f5] transition">
+          → تغيير الفئة
+        </button>
+        <button type="button" id="toOrientationBtn" class="px-9 py-4 rounded-2xl bg-gradient-to-r from-[#7B61FF] to-[#FF5E62] text-white font-black text-base shadow-lg hover:scale-[1.02] active:scale-95 transition">
+          التالي: شرح القواعد ←
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ORIENTATION SCREEN -->
+  <section id="orientationScreen" class="hidden flex-1 w-full max-w-4xl mx-auto px-5 py-6 flex flex-col justify-center anim-pop">
+    <div class="bg-white rounded-[2.4rem] p-7 sm:p-10 border border-[#282240]/10 shadow-[0_24px_70px_rgba(40,34,64,0.09)]">
+      <div class="text-center mb-7">
+        <span class="inline-block text-xs font-black px-4 py-1 rounded-full bg-amber-100 text-amber-800 mb-3">قبل البداية</span>
+        <h2 class="text-3xl sm:text-4xl font-black mb-2">إزاي نلعب عروستي؟</h2>
+        <p class="text-sm font-bold text-[#585070]">اقرأوا القواعد السريعة دي قبل ما يبدأ التايمر.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 text-sm font-bold">
+        <div class="p-5 rounded-3xl bg-[#f5f3ff] border border-[#7B61FF]/20">
+          <div class="font-black text-[#7B61FF] mb-1">1. خمس تلميحات متدرجة</div>
+          <p class="text-[#585070] leading-relaxed">كل سؤال ليه 5 جولات تلميحات (60 ثانية لكل تلميح). الأول صعب جداً، ومع كل تلميح بنقرّب أكتر. ممكن الدقيقة تخلص من غير تخمين.</p>
+        </div>
+        <div class="p-5 rounded-3xl bg-[#fff1f2] border border-[#FF5E62]/20">
+          <div class="font-black text-[#FF5E62] mb-1">2. البازر الفعلي والـ Lockout</div>
+          <p class="text-[#585070] leading-relaxed">لما فريق يضغط البازر الخارجي، يكتب تخمينه في خانته. لو الإجابة غلط، خانته بتتقفل للتلميح التالي فقط.</p>
+        </div>
+        <div class="p-5 rounded-3xl bg-amber-50 border border-amber-300/50">
+          <div class="font-black text-amber-800 mb-1">3. تصحيح مرن + قاعدة المشاهير</div>
+          <p class="text-[#585070] leading-relaxed">اللعبة متسامحة مع أخطاء الكتابة والهمزات. في المشاهير الكبار يُقبل اللقب/الاسم الأخير، لكن لو الاسم الأول اتكتب غلط تُحسب غلط.</p>
+        </div>
+        <div class="p-5 rounded-3xl bg-emerald-50 border border-emerald-300/50">
+          <div class="font-black text-emerald-800 mb-1">4. رول طبول + توزيع متوازن</div>
+          <p class="text-[#585070] leading-relaxed">عند إرسال أي تخمين بيشتغل رول طبول ثانيتين قبل النتيجة. كل مجموعة 12 سؤال بتتقسم <strong>2 Easy · 6 Mid · 4 Niche</strong>.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" id="backToTeamsBtn" class="px-6 py-3.5 rounded-2xl bg-[#f1eef9] text-[#282240] font-extrabold text-sm hover:bg-[#e5e0f5] transition">
+          → تعديل الفرق
+        </button>
+        <button type="button" id="startGameBtn" class="px-10 py-4 rounded-2xl bg-gradient-to-r from-[#FF5E62] via-[#FFB800] to-[#7B61FF] text-white font-black text-lg shadow-xl hover:scale-[1.03] active:scale-95 transition">
+          ابدأ اللعب الآن ▶
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. GAME STAGE -->
+  <section id="gameScreen" class="hidden flex-1 w-full max-w-6xl mx-auto px-5 pb-12 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start anim-pop">
+
+    <!-- Main Clue & Buzzers Column -->
+    <div class="lg:col-span-2 space-y-5">
+      <div class="bg-white rounded-[2.2rem] p-6 sm:p-8 border border-[#282240]/10 shadow-[0_18px_50px_rgba(40,34,64,0.08)]">
+        <!-- Clue Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="clueStepBadge" class="px-3.5 py-1 rounded-full bg-[#7B61FF] text-white text-xs font-black">تلميح 1 / 5</span>
+            <span id="cluePointsBadge" class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">500 نقطة</span>
+            <span id="mixSummaryBadge" class="px-3 py-1 rounded-full bg-[#f5f2fc] text-[#585070] text-xs font-extrabold">2 Easy · 6 Mid · 4 Niche</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="timerText" class="font-latin text-2xl font-black text-[#FF5E62] tabular-nums">60s</span>
+            <button type="button" id="toggleTimerBtn" class="px-3.5 py-1.5 rounded-xl bg-[#282240] text-white text-xs font-extrabold hover:bg-[#3d3561] transition">
+              إيقاف/تشغيل
+            </button>
+          </div>
+        </div>
+
+        <!-- Timer Bar -->
+        <div class="w-full h-3 rounded-full bg-[#f1eef9] overflow-hidden mb-6">
+          <div id="timerBar" class="h-full w-full bg-gradient-to-r from-[#7B61FF] via-[#FFB800] to-[#FF5E62] transition-all duration-300"></div>
+        </div>
+
+        <!-- Clue Box -->
+        <div class="rounded-3xl bg-gradient-to-br from-[#fffaf5] to-[#f4effc] border-2 border-[#7B61FF]/20 p-6 sm:p-8 text-center mb-5 relative overflow-hidden">
+          <div id="drumOverlay" class="hidden absolute inset-0 bg-[#282240]/90 text-white flex flex-col items-center justify-center gap-2 z-20">
+            <div class="text-4xl anim-drum">🥁</div>
+            <div class="text-xl font-black tracking-wide">رول طبول... جاري التحقق من إجابة <span id="drumTeamName" class="text-[#FFB800]"></span></div>
+          </div>
+
+          <p class="text-xs font-black text-[#7B61FF] mb-2">التلميح الحالي</p>
+          <h2 id="clueText" class="text-xl sm:text-2xl font-black text-[#282240] leading-relaxed min-h-[4.5rem] flex items-center justify-center">
+            جاري تحميل السؤال...
+          </h2>
+
+          <!-- Previous Clues Drawer -->
+          <div id="historyClues" class="mt-5 pt-4 border-t border-[#282240]/10 text-right space-y-1.5 hidden"></div>
+        </div>
+
+        <!-- Verdict Banner -->
+        <div id="verdictBanner" class="hidden rounded-2xl p-4 mb-5 text-center font-black text-sm sm:text-base anim-pop"></div>
+
+        <!-- Host / Round Controls -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mb-7">
+          <button type="button" id="nextClueBtn" class="px-5 py-3 rounded-2xl bg-[#7B61FF] text-white text-sm font-black shadow hover:opacity-95 transition">
+            التلميح التالي →
+          </button>
+          <button type="button" id="revealAnswerBtn" class="px-5 py-3 rounded-2xl bg-amber-400 text-[#282240] text-sm font-black shadow hover:brightness-105 transition">
+            كشف الإجابة
+          </button>
+          <button type="button" id="nextQuestionBtn" class="px-5 py-3 rounded-2xl bg-[#282240] text-white text-sm font-black shadow hover:bg-[#3d3561] transition">
+            السؤال التالي ⏭
+          </button>
+          <button type="button" id="newSetBtn" class="px-4 py-3 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 text-sm font-extrabold hover:bg-rose-100 transition">
+            مجموعة جديدة (12)
+          </button>
+        </div>
+
+        <!-- Team Guess Boxes (Physical Buzzer Workflow) -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-black">خانات التخمين (بعد ضغط البازر الفعلي)</h3>
+            <span class="text-xs font-bold text-[#585070]">الإجابة الغلط تقفل خانة الفريق للتلميح التالي فقط</span>
+          </div>
+          <div id="guessBoxesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scoreboard Column -->
+    <aside class="bg-gradient-to-b from-white to-[#fff7f2] rounded-[2.2rem] p-6 border-2 border-[#FFB800]/25 shadow-[0_18px_50px_rgba(40,34,64,0.1)] space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-black text-lg">✨ لوحة النقاط</h2>
+          <p id="leaderText" class="text-xs font-extrabold text-[#7B61FF]">تعادل — البداية!</p>
+        </div>
+        <button type="button" id="resetScoresBtn" class="text-xs font-black text-[#FF5E62] hover:underline">تصفير</button>
+      </div>
+
+      <div id="scoreboardList" class="space-y-3"></div>
+
+      <div class="pt-3 border-t border-[#282240]/10 text-xs text-[#585070] space-y-1">
+        <p id="poolCountText" class="font-bold"></p>
+        <p>ملاحظة: لو فريق اتقفل بالغلط في تلميح، يقدر المقدم يفتح قفله من كارت الفريق.</p>
+      </div>
+    </aside>
+  </section>
+
+  <script>
+    // =========================================================================
+    // QUESTION BANK: 4 Categories x 3 Tiers (Popular/Easy, Mid, Niche)
+    // Round quota per 12-question set: 2 Easy + 6 Mid + 4 Niche
+    // =========================================================================
+    const QUESTION_BANK = {
+      celebrities: {
+        popular: [
+          {
+            answer: "أم كلثوم",
+            aliases: ["ام كلثوم", "كوكب الشرق", "umm kulthum", "om kalthoum"],
+            famousLastOnly: true,
+            lastNames: ["كلثوم", "kulthum", "kalthoum"],
+            firstNames: ["ام", "أم", "umm", "om"],
+            clues: [
+              "صوتها ارتبط بختام الخميس الأول من كل شهر لعقود طويلة في العالم العربي.",
+              "غنت من ألحان رياض السنباطي والقصبجي وعبد الوهاب في حفلات مفتوحة.",
+              "لقبها الرسمي يجمع بين الكوكب والشرق.",
+              "بدأت مسيرتها في قريتها طماي الزهايرة مرتدية زي صبي.",
+              "صاحبة «الأطلال» و«إنت عمري»."
+            ]
+          },
+          {
+            answer: "محمد صلاح",
+            aliases: ["صلاح", "m Salah", "mohamed salah", "mo salah", "salah"],
+            famousLastOnly: true,
+            lastNames: ["صلاح", "salah"],
+            firstNames: ["محمد", "mohamed", "mohammed", "mo"],
+            clues: [
+              "رحلته الأوروبية بدأت من مدينة بازل السويسرية قبل محطة قصيرة في لندن.",
+              "سجل في دوري أبطال أوروبا بقميص نادٍ إيطالي ثم انتقل لليفربول.",
+              "حصد الحذاء الذهبي في الدوري الإنجليزي أكثر من مرة.",
+              "يُلقب بـ «الملك المصري» في ملعب أنفيلد.",
+              "قائد منتخب مصر ونجم ليفربول."
+            ]
+          },
+          {
+            answer: "عادل إمام",
+            aliases: ["عادل امام", "الزعيم", "adel imam", "adel emam"],
+            famousLastOnly: true,
+            lastNames: ["إمام", "امام", "imam", "emam"],
+            firstNames: ["عادل", "adel"],
+            clues: [
+              "ظهوره المسرحي الأشهر استمر لسنوات طويلة في مدرسة تحولت إلى رمز للكوميديا.",
+              "تعاون بكثافة مع وحيد حامد وشريف عرفة في أفلام اجتماعية وسياسية.",
+              "قدم شخصية «بخيت» و«حنفي الأبهة» و«الإرهابي».",
+              "لقبه الجماهيري الثابت هو «الزعيم».",
+              "أشهر ممثل كوميدي مصري في «شاهد ماشفش حاجة»."
+            ]
+          },
+          {
+            answer: "ليونيل ميسي",
+            aliases: ["ميسي", "lionel messi", "leo messi", "messi"],
+            famousLastOnly: true,
+            lastNames: ["ميسي", "messi"],
+            firstNames: ["ليونيل", "lionel", "leo"],
+            clues: [
+              "علاجي هرموني في الطفولة كان جزءاً من صفقة انتقاله المبكرة إلى إسبانيا.",
+              "قضى أكثر من عقدين في منظومة واحدة قبل تجربة باريس ثم أمريكا.",
+              "فاز بكأس العالم بعد نهائي درامي بركلات الترجيح في قطر.",
+              "يُلقب بـ «البرغوث» وأكثر من حصد الكرة الذهبية.",
+              "نجم الأرجنتين وبرشلونة السابق."
+            ]
+          },
+          {
+            answer: "فيروز",
+            aliases: ["نهاد حداد", "جارة القمر", "fairouz", "fairuz"],
+            famousLastOnly: true,
+            lastNames: ["فيروز", "fairouz", "fairuz"],
+            firstNames: [],
+            clues: [
+              "اسمها الفني مستوحى من حجر كريم، وصوتها ارتبط بصباحات بيروت.",
+              "أعمالها مع الأخوين رحباني بنت مسرحاً غنائياً لبنانياً خاصاً.",
+              "غنت لدمشق والقدس ومصر في قصائد خالدة.",
+              "تُعرف بلقب «جارة القمر».",
+              "صاحبة «قديش كان في ناس» و«سألوني الناس»."
+            ]
+          },
+          {
+            answer: "كريستيانو رونالدو",
+            aliases: ["رونالدو", "cristiano ronaldo", "cr7", "ronaldo"],
+            famousLastOnly: true,
+            lastNames: ["رونالدو", "ronaldo"],
+            firstNames: ["كريستيانو", "cristiano"],
+            clues: [
+              "بدأ في لشبونة ولفت الأنظار في مباراة ودية أمام فريق إنجليزي شاب.",
+              "لعب في إنجلترا وإسبانيا وإيطاليا والسعودية وحقق لقب يورو 2016.",
+              "أيقونة الرقم 7 واحتفالية القفز الشهيرة.",
+              "هداف تاريخي لكرة القدم والبرتغال.",
+              "غريمه التاريخي ميسي في الكلاسيكو."
+            ]
+          }
+        ],
+        mid: [
+          {
+            answer: "فاتن حمامة",
+            aliases: ["فاتن حمامه", "سيدة الشاشة العربية", "faten hamama"],
+            famousLastOnly: true,
+            lastNames: ["حمامة", "حمامه", "hamama"],
+            firstNames: ["فاتن", "faten"],
+            clues: [
+              "بدأت أمام الكاميرا طفلة في الأربعينيات وتطورت أدوارها من الميلودراما إلى الواقعية.",
+              "شاركت في أفلام مقتبسة عن روايات كبار الأدباء مثل طه حسين وإحسان عبد القدوس.",
+              "تعاونت مع صلاح أبو سيف ويوسف شاهين وهنري بركات.",
+              "لقبها الرسمي في السينما المصرية «سيدة الشاشة العربية».",
+              "بطلة «دعاء الكروان» و«أريد حلاً»."
+            ]
+          },
+          {
+            answer: "أحمد زكي",
+            aliases: ["احمد زكي", "الفتى الأسمر", "ahmed zaki"],
+            famousLastOnly: true,
+            lastNames: ["زكي", "zaki"],
+            firstNames: ["أحمد", "احمد", "ahmed"],
+            clues: [
+              "عرفه الجمهور أولاً على خشبة المسرح في «مدرسة المشاغبين» و«العيال كبرت».",
+              "كان يدخل في عزلة وتحضير بدني ونفسي قبل كل شخصية تاريخية أو شعبية.",
+              "جسّد شخصيات رئاسية وأدبية بارزة على الشاشة.",
+              "يُلقب بـ «الإمبراطور».",
+              "بطل «زوجة رجل مهم» و«أرض الخوف»."
+            ]
+          },
+          {
+            answer: "نجيب محفوظ",
+            aliases: ["نجيب محفوظ", "naguib mahfouz"],
+            famousLastOnly: true,
+            lastNames: ["محفوظ", "mahfouz"],
+            firstNames: ["نجيب", "naguib"],
+            clues: [
+              "مقاهي الجمالية والعباسية كانت مختبره اليومي لرصد طبقات القاهرة.",
+              "أعماله الكبرى صوّرت تحولات أسرة مصرية عبر ثلاثة أجيال.",
+              "أول أديب عربي ينال جائزة نوبل في الأدب.",
+              "صاحب «الثلاثية» (بين القصرين، قصر الشوق، السكرية).",
+              "روائي مصري راحل."
+            ]
+          },
+          {
+            answer: "مجدي يعقوب",
+            aliases: ["مجدي يعقوب", "magdi yacoub"],
+            famousLastOnly: true,
+            lastNames: ["يعقوب", "yacoub"],
+            firstNames: ["مجدي", "magdi"],
+            clues: [
+              "عمل في بريطانيا لعقود وترك بصمة في زراعة الصمامات والقلب.",
+              "أسس مركزاً طبياً إنسانياً في صعيد مصر لعلاج الأطفال مجاناً.",
+              "يحمل لقب «سير» من التاج البريطاني.",
+              "جراح قلب مصري عالمي مرتبط بمدينة أسوان.",
+              "أشهر جراح قلب في تاريخ مصر الحديث."
+            ]
+          },
+          {
+            answer: "كريستوفر نولان",
+            aliases: ["نولان", "christopher nolan", "nolan"],
+            famousLastOnly: true,
+            lastNames: ["نولان", "nolan"],
+            firstNames: ["كريستوفر", "christopher"],
+            clues: [
+              "يفضل الكاميرات السينمائية الضخمة والتصوير العملي على الخدع الرقمية.",
+              "الزمن غير الخطي والذاكرة ثيمة متكررة في أفلامه المبكرة.",
+              "أعاد تعريف أفلام الأبطال الخارقين بواقعية قاتمة.",
+              "مخرج «إنسبشن» و«إنترستيلار» و«أوبنهايمر».",
+              "مخرج بريطاني-أمريكي حائز على الأوسكار."
+            ]
+          },
+          {
+            answer: "سعاد حسني",
+            aliases: ["سعاد حسني", "السندريلا", "souad hosny"],
+            famousLastOnly: true,
+            lastNames: ["حسني", "hosny"],
+            firstNames: ["سعاد", "souad"],
+            clues: [
+              "بدأت في الإذاعة والتلفزيون قبل أن تصبح رمزاً للبهجة والتمرد السينمائي.",
+              "جمعت بين الاستعراض والتراجيديا السياسية في فترة الستينيات والسبعينيات.",
+              "لها أغانٍ خالدة من أفلامها مثل «الدنيا ربيع».",
+              "لقبها الأشهر «سندريلا الشاشة العربية».",
+              "بطلة «خلي بالك من زوزو»."
+            ]
+          },
+          {
+            answer: "زين الدين زيدان",
+            aliases: ["زيدان", "zinedine zidane", "zizou", "zidane"],
+            famousLastOnly: true,
+            lastNames: ["زيدان", "zidane"],
+            firstNames: ["زين", "zinedine"],
+            clues: [
+              "نشأ في مرسيليا وبرز في إيطاليا قبل انتقاله القياسي إلى مدريد.",
+              "سجل هدفين بالرأس في نهائي كأس العالم ثم عاد في نهائي آخر بلقطة لا تُنسى.",
+              "حقق ثلاثة ألقاب متتالية في دوري الأبطال كمدرب.",
+              "يُلقب بـ «زيزو».",
+              "أسطورة فرنسا وريال مدريد."
+            ]
+          },
+          {
+            answer: "يوسف شاهين",
+            aliases: ["يوسف شاهين", "جو", "youssef chahine"],
+            famousLastOnly: true,
+            lastNames: ["شاهين", "chahine"],
+            firstNames: ["يوسف", "youssef"],
+            clues: [
+              "إسكندرية وحنينه الشخصي كانا محور سيرة ذاتية سينمائية من أربعة أفلام.",
+              "اكتشف وقدم نجوماً كباراً في بداياتهم وواجه الرقابة مراراً.",
+              "نال تكريماً يوبيلوياً في مهرجان كان السينمائي.",
+              "مخرج «باب الحديد» و«إسكندرية ليه».",
+              "مخرج مصري يُلقب بـ «جو»."
+            ]
+          },
+          {
+            answer: "مايكل جاكسون",
+            aliases: ["مايكل جاكسون", "michael jackson"],
+            famousLastOnly: true,
+            lastNames: ["جاكسون", "jackson"],
+            firstNames: ["مايكل", "michael"],
+            clues: [
+              "بدأ طفلاً مع إخوته في شركة موتاون قبل أن يغيّر صناعة الفيديو كليب.",
+              "ألبومه السادس كسر أرقام المبيعات التاريخية في الثمانينيات.",
+              "ارتبط بقفاز لامع واحد وحركة مشي للخلف.",
+              "يُلقب بـ «ملك البوب».",
+              "صاحب «ثريلر» و«بيلي جين»."
+            ]
+          },
+          {
+            answer: "أحمد حلمي",
+            aliases: ["احمد حلمي", "ahmed helmy"],
+            famousLastOnly: true,
+            lastNames: ["حلمي", "helmy"],
+            firstNames: ["أحمد", "احمد", "ahmed"],
+            clues: [
+              "بدايته الإعلامية كانت كمقدم برامج أطفال قبل دخول السينما.",
+              "اعتمد في كثير من أفلامه على الفانتازيا الخفيفة والكوميديا الموقفية.",
+              "تعاون مع زوجته في أعمال سينمائية ومسرحية.",
+              "بطل «عسل أسود» و«آسف على الإزعاج».",
+              "نجم كوميدي مصري."
+            ]
+          },
+          {
+            answer: "هند رستم",
+            aliases: ["هند رستم", "hend rostom"],
+            famousLastOnly: true,
+            lastNames: ["رستم", "rostom"],
+            firstNames: ["هند", "hend"],
+            clues: [
+              "عُرفت بقدرتها على المزج بين الإغراء الكلاسيكي وخفة الظل.",
+              "مثلت أمام كبار المخرجين في ذروة العصر الذهبي للسينما المصرية.",
+              "لقبها الصحفي الأشهر «مارلين مونرو الشرق».",
+              "بطلة «باب الحديد» و«شفيقة القبطية».",
+              "نجمة سينما مصرية راحلة."
+            ]
+          },
+          {
+            answer: "توم هانكس",
+            aliases: ["توم هانكس", "tom hanks"],
+            famousLastOnly: true,
+            lastNames: ["هانكس", "hanks"],
+            firstNames: ["توم", "tom"],
+            clues: [
+              "من أندر الممثلين الذين فازوا بجائزة الأوسكار لأفضل ممثل في عامين متتاليين.",
+              "صوته مألوف لأجيال في أفلام رسوم متحركة شهيرة.",
+              "جسّد أدواراً إنسانية من الحرب العالمية الثانية إلى العزلة على جزيرة.",
+              "بطل «فورست جامب» و«كاست أواي».",
+              "ممثل أمريكي شهير."
+            ]
+          }
+        ],
+        niche: [
+          {
+            answer: "موريس لوقا",
+            aliases: ["موريس لوقا", "maurice louca"],
+            famousLastOnly: false,
+            clues: [
+              "موسيقي ومنتج مصري يعيد تفكيك الموال والموسيقى الشعبية بروح تجريبية.",
+              "شارك في مشاريع مع فرقة «البيكال» ومريم صالح.",
+              "ألبومه «بنحيي الكايرو» يُعد مرجعاً في المشهد البديل المعاصر.",
+              "عازف جيتار ومؤلف موسيقي مصري مستقل.",
+              "اسمه الأول «موريس»."
+            ]
+          },
+          {
+            answer: "أكيرا كوروساوا",
+            aliases: ["كوروساوا", "akira kurosawa"],
+            famousLastOnly: true,
+            lastNames: ["كوروساوا", "kurosawa"],
+            firstNames: ["أكيرا", "akira"],
+            clues: [
+              "أفلامه عن الساموراي ألهمت أفلام ويسترن وخيال علمي غربية لاحقاً.",
+              "استخدم الطقس والضباب كعنصر سردي في «السبعة الساموراي».",
+              "يُلقب بـ «إمبراطور السينما».",
+              "مخرج «راشومون» و«ران».",
+              "مخرج ياباني أسطوري."
+            ]
+          },
+          {
+            answer: "نوال السعداوي",
+            aliases: ["نوال السعداوي", "nawal el saadawi"],
+            famousLastOnly: true,
+            lastNames: ["السعداوي", "saadawi"],
+            firstNames: ["نوال", "nawal"],
+            clues: [
+              "جمعت بين مهنة الطب والكتابة الروائية والنضال الحقوقي.",
+              "تُرجمت كتبها إلى عشرات اللغات وأثارت جدلاً واسعاً في الداخل والخارج.",
+              "من أبرز أعمالها «مذكرات طبيبة» و«امرأة عند نقطة الصفر».",
+              "طبيبة وكاتبة نسوية مصرية راحلة.",
+              "اسمها الأول «نوال»."
+            ]
+          },
+          {
+            answer: "توفيق الحكيم",
+            aliases: ["توفيق الحكيم", "tawfiq al hakim"],
+            famousLastOnly: true,
+            lastNames: ["الحكيم", "hakim"],
+            firstNames: ["توفيق", "tawfiq"],
+            clues: [
+              "أرسى دعائم المسرح الذهني في الأدب العربي الحديث.",
+              "روايته «عودة الروح» ربطت الفلاح المصري بروح الفراعنة.",
+              "عمل في السلك القضائي قبل التفرغ للكتابة.",
+              "صاحب «أهل الكهف» و«يوميات نائب في الأرياف».",
+              "أديب ومسرحي مصري كبير."
+            ]
+          },
+          {
+            answer: "أندريه تاركوفسكي",
+            aliases: ["تاركوفسكي", "andrei tarkovsky"],
+            famousLastOnly: true,
+            lastNames: ["تاركوفسكي", "tarkovsky"],
+            firstNames: ["أندريه", "andrei"],
+            clues: [
+              "كتب كتاباً نظرياً شهيراً عن السينما بعنوان «النحت في الزمن».",
+              "تتميز أفلامه باللقطات الطويلة والرمزية الروحية.",
+              "صوّر «ستالكر» و«سولاريس» و«مرآة».",
+              "مخرج سينمائي سوفيتي/روسي مؤثر.",
+              "اسمه الأخير «تاركوفسكي»."
+            ]
+          },
+          {
+            answer: "مريم صالح",
+            aliases: ["مريم صالح", "maryam saleh"],
+            famousLastOnly: false,
+            clues: [
+              "بدأت في فرقة «جواز سفر» قبل أن تشق طريقها في الموسيقى البديلة.",
+              "تمزج في غنائها بين التراث الشعبي والإلكترونيك والروك.",
+              "لها تعاونات بارزة مع تامر أبو غزالة وموريس لوقا.",
+              "مغنية وممثلة مصرية مستقلة.",
+              "اسمها الأول «مريم»."
+            ]
+          }
+        ]
+      },
+      food: {
+        popular: [
+          {
+            answer: "كشري",
+            aliases: ["الكشري", "koshary", "kushari"],
+            famousLastOnly: false,
+            clues: [
+              "وجبة تجمع عناصر من مطابخ مختلفة في طبق واحد دون لحم.",
+              "تعتمد على توازن الحموضة والثوم مع بصل مقرمش مقرمش جداً.",
+              "مكوناتها الأساسية أرز وعدس بجبة ومكرونة.",
+              "الوجبة الشعبية الأشهر في شوارع القاهرة.",
+              "تُقدّم مع صلصة طماطم ودقة وشطة."
+            ]
+          },
+          {
+            answer: "بيتزا",
+            aliases: ["البيتزا", "pizza"],
+            famousLastOnly: false,
+            clues: [
+              "بدأت كخبز مسطح للفقراء في جنوب أوروبا قبل أن تصبح عالمية.",
+              "نجاحها يعتمد على تخمير العجين وحرارة الفرن العالية.",
+              "أشهر نسخة كلاسيكية فيها ألوان العلم الإيطالي.",
+              "تُخبز بالجبن والصلصة وتُقطّع مثلثات.",
+              "أكلة إيطالية شهيرة."
+            ]
+          },
+          {
+            answer: "شاورما",
+            aliases: ["الشاورما", "shawarma"],
+            famousLastOnly: false,
+            clues: [
+              "طريقة طهي تعتمد على دوران عمودي وتقطيع شرائح رقيقة لحظياً.",
+              "التتبيلة والخل أو الحمضيات هما سر طراوة اللحم أو الدجاج.",
+              "تُلف عادة في خبز رقيق مع ثومية أو طحينة.",
+              "أكلة شرق أوسطية منتشرة في كل مكان.",
+              "تُقدم غالباً ساندويتش أو فتة."
+            ]
+          },
+          {
+            answer: "سوشي",
+            aliases: ["السوشي", "sushi"],
+            famousLastOnly: false,
+            clues: [
+              "نشأ كطريقة قديمة لحفظ السمك بالتخمير قبل أن يتحول لطبق يومي.",
+              "العنصر الأساسي فيه هو الأرز المتبّل بالخل وليس السمك وحده.",
+              "يُؤكل غالباً بعيدان الخشب مع صوص الصويا والوسابي.",
+              "طبق ياباني عالمي.",
+              "من أنواعه ماكي ونيجيري."
+            ]
+          }
+        ],
+        mid: [
+          {
+            answer: "حواوشي",
+            aliases: ["الحواوشي", "hawawshi"],
+            famousLastOnly: false,
+            clues: [
+              "يجمع بين المخبوزات واللحم المتبّل في خطوة واحدة.",
+              "البصل المفروم والبقدونس والبهارات تمنعه من الجفاف داخل الفرن.",
+              "يُخبز إما داخل رغيف بلدي أو بعجين مغلق.",
+              "أكلة مصرية شهيرة جداً في محلات المشويات.",
+              "ساندويتش لحمة مفرومة بالفرن."
+            ]
+          },
+          {
+            answer: "ريزوتو",
+            aliases: ["الريزوتو", "risotto"],
+            famousLastOnly: false,
+            clues: [
+              "يُطهى بإضافة المرق تدريجياً مع التقليب المستمر لإخراج النشا.",
+              "لا يُغسل الأرز المستخدم فيه حتى يبقى قوامه كريمياً دون كريمة.",
+              "من أشهر أنواعه بالمشروم أو الزعفران في شمال إيطاليا.",
+              "طبق أرز إيطالي.",
+              "يُنهى غالباً بالزبدة وجبن البارميزان."
+            ]
+          },
+          {
+            answer: "محشي ورق عنب",
+            aliases: ["ورق عنب", "محشي ورق عنب", "دولمة", "يالنجي", "grape leaves"],
+            famousLastOnly: false,
+            clues: [
+              "لفّه بإحكام يحدد مدى نضجه وتماسكه في الحلة.",
+              "يُطهى أحياناً بالزيت بارداً وأحياناً بالمرق واللحم ساخناً.",
+              "الليمون عنصر حاسم في نكهته.",
+              "يُعرف في الشام أحياناً باليالنجي أو الدولمة.",
+              "لفائف خضراء محشوة أرز وخلطة."
+            ]
+          },
+          {
+            answer: "تاكو",
+            aliases: ["التاكو", "taco", "tacos"],
+            famousLastOnly: false,
+            clues: [
+              "أصلها يرتبط بعمال المناجم والسكك الحديدية في أمريكا اللاتينية.",
+              "تُبنى على تورتيلا ذرة صغيرة قابلة للطي بيد واحدة.",
+              "تُضاف لها الكزبرة والبصل واللايم والصلصات الحارة.",
+              "أكلة مكسيكية شهيرة.",
+              "تُحشى باللحم أو الدجاج أو المأكولات البحرية."
+            ]
+          },
+          {
+            answer: "رامين",
+            aliases: ["الرامين", "ramen"],
+            famousLastOnly: false,
+            clues: [
+              "مرقته قد تُغلى لساعات طويلة لتكوين طبقة غنية بالكولاجين.",
+              "تُصنّف حسب القاعدة: شويو، ميسو، شيو، أو تونكوتسو.",
+              "تُزيّن بنصف بيضة متبّلة وشرائح لحم وبصل أخضر.",
+              "طبق نودلز ياباني شهير.",
+              "يُؤكل ساخناً في بولة عميقة."
+            ]
+          },
+          {
+            answer: "أم علي",
+            aliases: ["ام علي", "om ali", "umm ali"],
+            famousLastOnly: false,
+            clues: [
+              "تحمل في حكايتها الشعبية طابعاً تاريخياً مصرياً قديماً.",
+              "تعتمد على رقائق مخبوزة تتشرب حليباً ساخناً وسكراً.",
+              "تُحمّر في الفرن حتى تتكون قشرة ذهبية.",
+              "حلوى مصرية دافئة بالمكسرات.",
+              "تُقدم غالباً مع جوز الهند والزبيب."
+            ]
+          }
+        ],
+        niche: [
+          {
+            answer: "سيفيتشي",
+            aliases: ["السفيشي", "ceviche", "cebiche"],
+            famousLastOnly: false,
+            clues: [
+              "السمك فيه لا يتعرض للنار لكنه «يُطهى» كيميائياً بالحموضة.",
+              "تُستخدم فيه الفلفل الحار والبصل الأحمر والكزبرة.",
+              "يرتبط بقوة بالسواحل البيروفية في أمريكا الجنوبية.",
+              "طبق بحري بارد ومنعش.",
+              "سلطة سمك نيئة بالليمون."
+            ]
+          },
+          {
+            answer: "فطير مشلتت",
+            aliases: ["مشلتت", "فطير مشلتت", "feteer meshaltet"],
+            famousLastOnly: false,
+            clues: [
+              "سره في طبقات رقيقة جداً تُفرد بالزيت والسمن ثم تُطوى.",
+              "لا يحتوي على خميرة تقليدية ومع ذلك يخرج مورقاً.",
+              "يُقدم في الريف المصري مع العسل الأسود أو القشطة.",
+              "مخبوز مصري تراثي.",
+              "فطير متعدد الطبقات."
+            ]
+          },
+          {
+            answer: "بيلا",
+            aliases: ["باييلا", "paella"],
+            famousLastOnly: false,
+            clues: [
+              "تُطهى في مقلاة واسعة ضحلة لتشكيل طبقة مقرمشة في القاع تُسمى سوكورات.",
+              "الزعفران يمنحها لونها الذهبي المميز.",
+              "نشأت في منطقة فالنسيا الإسبانية.",
+              "طبق أرز إسباني شهير.",
+              "غالباً بثمار البحر أو الأرنب والدجاج."
+            ]
+          },
+          {
+            answer: "كشك الماظ",
+            aliases: ["كشك", "كشك مصري", "كشك باللبن"],
+            famousLastOnly: false,
+            clues: [
+              "يجمع بين الحبوب المطحونة والزبادي أو اللبن في قوام كثيف.",
+              "يُزيّن ببصل محمر يعطيه قواماً ومذاقاً مدخناً.",
+              "طبق جانبي تقليدي في المائدة المصرية.",
+              "يُؤكل بارداً أو دافئاً بالخبز.",
+              "اسمه يبدأ بحرف الكاف."
+            ]
+          }
+        ]
+      },
+      jobs: {
+        popular: [
+          {
+            answer: "طبيب أسنان",
+            aliases: ["دكتور اسنان", "طبيب اسنان", "dentist"],
+            famousLastOnly: false,
+            clues: [
+              "يعمل في مساحة محدودة جداً بالمليمترات مع مرايا وإضاءة مركزة.",
+              "يستخدم مسحاً رقمياً أو قوالب لتعويض الأنسجة المفقودة.",
+              "يتعامل مع العصب واللثة والإطباق.",
+              "يُعرف بكرسي الفحص والأشعة البانورامية.",
+              "يعالج التسوس والحشوات."
+            ]
+          },
+          {
+            answer: "طيار",
+            aliases: ["قائد طائرة", "pilot"],
+            famousLastOnly: false,
+            clues: [
+              "قوائم الفحص قبل الإقلاع والهبوط لا تحتمل الارتجال.",
+              "يتعامل مع الضغط الجوي والرادار والاتصال ببرج المراقبة.",
+              "يقضي ساعات في محاكيات قبل لمس قمرة حقيقية.",
+              "يرتدي زياً رسمياً بأشرطة على الكتف.",
+              "يقود الطائرات في الجو."
+            ]
+          },
+          {
+            answer: "معماري",
+            aliases: ["مهندس معماري", "architect"],
+            famousLastOnly: false,
+            clues: [
+              "يوازن بين الجماليات والضوء الطبيعي وقوانين الفيزياء.",
+              "يفكر في حركة الناس داخل المكان قبل اختيار الألوان.",
+              "يستخدم مساقط أفقية ونماذج ثلاثية الأبعاد.",
+              "يصمم المباني والمنازل.",
+              "مهنة تجمع الفن والهندسة."
+            ]
+          },
+          {
+            answer: "شيف",
+            aliases: ["طاهي", "طباخ", "chef"],
+            famousLastOnly: false,
+            clues: [
+              "يدير إيقاعاً سريعاً تحت حرارة وضغط عالٍ وقت الذروة.",
+              "التحضير المسبق وتوازن الملوحة والحموضة هما أساس عمله.",
+              "يرتدي قبعة أو سترة مزدوجة الصف.",
+              "قائد المطبخ في المطاعم.",
+              "يبتكر الوصفات ويقدم الأطباق."
+            ]
+          }
+        ],
+        mid: [
+          {
+            answer: "مهندس صوت",
+            aliases: ["مهندس صوت", "sound engineer", "audio engineer"],
+            famousLastOnly: false,
+            clues: [
+              "عمله ينجح عندما لا يلاحظ الجمهور وجوده أثناء المشاهدة أو الاستماع.",
+              "يتعامل مع الترددات والضغط الديناميكي وعزل الضوضاء.",
+              "يظهر في الاستوديوهات والحفلات والمواقع السينمائية.",
+              "يضبط الميكروفونات والمكساج.",
+              "مسؤول عن جودة الصوت."
+            ]
+          },
+          {
+            answer: "مترجم فوري",
+            aliases: ["مترجم فوري", "interpreter"],
+            famousLastOnly: false,
+            clues: [
+              "يستمع ويفهم وينطق بلغة أخرى في أجزاء من الثانية.",
+              "يحتاج حفظ المصطلحات والاختصارات قبل المؤتمرات.",
+              "يجلس غالباً داخل كابينة زجاجية بسماعات.",
+              "ينقل الكلام شفهياً لا تحريرياً.",
+              "جسر التواصل في القمم الدولية."
+            ]
+          },
+          {
+            answer: "مرمم آثار",
+            aliases: ["مرمم اثار", "conservator", "restorer"],
+            famousLastOnly: false,
+            clues: [
+              "هدفه الحفاظ على الأصل لا إخفاء عمره أو تجميله بشكل زائف.",
+              "يستخدم تحليلات كيميائية وإضاءة خاصة قبل أي لمسة.",
+              "يعمل في المتاحف والمواقع الأثرية.",
+              "يعالج التآكل والشروخ في اللوحات والتماثيل.",
+              "يحمي التراث المادي."
+            ]
+          },
+          {
+            answer: "محلل بيانات",
+            aliases: ["محلل بيانات", "data analyst"],
+            famousLastOnly: false,
+            clues: [
+              "ينظف الجداول الناقصة ويكتشف الأنماط الخفية وراء الأرقام.",
+              "يحول التقارير المعقدة إلى قرارات قابلة للتنفيذ.",
+              "يستخدم الإحصاء ولوحات المتابعة.",
+              "يجيب عن «لماذا تغيّر الرقم؟».",
+              "مهنة رقمية حديثة."
+            ]
+          },
+          {
+            answer: "صائغ مجوهرات",
+            aliases: ["صائغ", "جواهرجي", "jeweler"],
+            famousLastOnly: false,
+            clues: [
+              "يتحكم في صهر المعادن وتشكيلها دون إهدار ذرات ثمينة.",
+              "يستخدم عدسة مكبرة وملاقط دقيقة لتثبيت الأحجار.",
+              "يجمع بين الحرفة اليدوية وتقدير النقاء.",
+              "يصنع الخواتم والقلائد.",
+              "فنان المعادن الثمينة."
+            ]
+          },
+          {
+            answer: "مخرج مسرحي",
+            aliases: ["مخرج مسرحي", "theatre director"],
+            famousLastOnly: false,
+            clues: [
+              "يقرأ النص كخريطة حركة وإضاءة لا كحوار فقط.",
+              "ينسق بين الممثل والديكور والموسيقى في بروفات مكثفة.",
+              "يرى العرض من زاوية الجمهور قبل الافتتاح.",
+              "يقود العمل على الخشبة.",
+              "مخرج العروض الحية."
+            ]
+          }
+        ],
+        niche: [
+          {
+            answer: "أكتواري",
+            aliases: ["خبير اكتواري", "actuary"],
+            famousLastOnly: false,
+            clues: [
+              "يحسب احتمالات المستقبل المالي بناءً على الجداول الديموغرافية.",
+              "ركيزة أساسية في شركات التأمين والمعاشات.",
+              "يجمع بين الرياضيات والاحتمالات والاقتصاد.",
+              "يُصنّف من أكثر المهن التحليلية دقة.",
+              "مهنة أقل شهرة من المحاسب التقليدي."
+            ]
+          },
+          {
+            answer: "صانع ساعات",
+            aliases: ["ساعاتي", "watchmaker", "horologist"],
+            famousLastOnly: false,
+            clues: [
+              "يتعامل مع تروس ميكانيكية لا تحتاج إلى بطارية.",
+              "الهدوء والثبات العضلي شرطان يوميان في ورشته.",
+              "يضبط التوربيون والزنبرك والانحراف اليومي بالثواني.",
+              "يصلح ويعيد بناء الساعات الفاخرة.",
+              "حرفي الزمن الدقيق."
+            ]
+          },
+          {
+            answer: "مراقب جوي",
+            aliases: ["مراقب جوي", "air traffic controller"],
+            famousLastOnly: false,
+            clues: [
+              "يدير عشرات المسارات غير المرئية في السماء في وقت واحد.",
+              "يعتمد على دقة الأوامر الصوتية والالتزام الصارم بالمسافات.",
+              "يعمل في نوبات عالية التركيز داخل برج أو مركز تحكم.",
+              "ينظم الإقلاع والهبوط والعبور.",
+              "لا يطير لكنه يوجّه كل رحلة."
+            ]
+          },
+          {
+            answer: "عالم فلك راديوي",
+            aliases: ["فلكي راديوي", "radio astronomer"],
+            famousLastOnly: false,
+            clues: [
+              "يستمع إلى الكون عبر أطباق ضخمة بدلاً من العدسات البصرية.",
+              "يرصد إشارات ضعيفة جداً قادمة من مجرات بعيدة أو نباضات.",
+              "يفصل التشويش الأرضي عن الأصداء الكونية.",
+              "فرع متخصص من علوم الفضاء.",
+              "يستخدم التلسكوبات الراديوية."
+            ]
+          }
+        ]
+      },
+      historical: {
+        popular: [
+          {
+            answer: "الهبوط على القمر",
+            aliases: ["ابولو 11", "أبولو 11", "moon landing", "apollo 11"],
+            famousLastOnly: false,
+            clues: [
+              "سباق فضائي في ذروة الحرب الباردة دفع بمئات الآلاف من المهندسين.",
+              "محطة اتصالات أرضية بعيدة نقلت الصور التاريخية لملايين الشاشات.",
+              "المركبة القمرية هبطت وسط إنذارات حاسوبية قبل الثواني الأخيرة.",
+              "حدث في يوليو 1969 ضمن برنامج أبولو.",
+              "«خطوة صغيرة لإنسان...»."
+            ]
+          },
+          {
+            answer: "سقوط جدار برلين",
+            aliases: ["انهيار جدار برلين", "berlin wall"],
+            famousLastOnly: false,
+            clues: [
+              "رمز ملموس لانقسام أيديولوجي استمر لأكثر من ربع قرن.",
+              "تصريح إداري غير مقصود دفع الحشود نحو نقاط العبور في ليلة واحدة.",
+              "تحولت المطارق والأزاميل إلى أداة لتوحيد مدينة.",
+              "حدث في نوفمبر 1989.",
+              "نهاية الانقسام الشهير في ألمانيا."
+            ]
+          },
+          {
+            answer: "اكتشاف حجر رشيد",
+            aliases: ["حجر رشيد", "rosetta stone"],
+            famousLastOnly: false,
+            clues: [
+              "قطعة بازلتية كانت مفتاح فك شفرة نظام كتابة قديم.",
+              "نقش بثلاثة خطوط سمح بالمقارنة والترجمة.",
+              "عُثر عليه أثناء الحملة الفرنسية في دلتا النيل.",
+              "ساعد شامبليون في قراءة الهيروغليفية.",
+              "أشهر حجر أثري في مصر."
+            ]
+          },
+          {
+            answer: "غرق تيتانيك",
+            aliases: ["تيتانيك", "titanic"],
+            famousLastOnly: false,
+            clues: [
+              "رحلتها الأولى كانت أيضاً الأخيرة في شمال الأطلسي.",
+              "الاعتماد على سمعة «عدم الغرق» أثّر في عدد قوارب النجاة.",
+              "اصطدام ليلي غيّر قوانين السلامة البحرية الدولية.",
+              "حدث في أبريل 1912.",
+              "أشهر سفينة غارقة."
+            ]
+          }
+        ],
+        mid: [
+          {
+            answer: "تأميم قناة السويس",
+            aliases: ["تأميم قناة السويس", "suez canal nationalization"],
+            famousLastOnly: false,
+            clues: [
+              "قرار سيادي واقتصادي أعاد رسم موازين الملاحة والنفوذ في المنطقة.",
+              "أُعلن في خطاب جماهيري بالإسكندرية وأعقبها أزمة دولية.",
+              "انسحب المرشدون الأجانب فاختُبرت قدرة الإدارة المحلية على التشغيل.",
+              "حدث في يوليو 1956.",
+              "تحويل ملكية الممر البحري المصري."
+            ]
+          },
+          {
+            answer: "معاهدة وستفاليا",
+            aliases: ["صلح وستفاليا", "westphalia"],
+            famousLastOnly: false,
+            clues: [
+              "أنهت حرباً أوروبية استمرت ثلاثين عاماً ودمرت أقاليم واسعة.",
+              "تُعد نقطة ارتكاز لمفهوم السيادة الوطنية وعدم التدخل.",
+              "وُقّعت في مدينتين ألمانيتين عام 1648.",
+              "أسست لنظام الدول الحديث في أوروبا.",
+              "اسمها يبدأ بوستفاليا."
+            ]
+          },
+          {
+            answer: "ثورة المعلومات والطباعة",
+            aliases: ["اختراع المطبعة", "مطبعة جوتنبرج", "printing press"],
+            famousLastOnly: false,
+            clues: [
+              "حوّلت المعرفة من مخطوطات نادرة إلى سلعة قابلة للانتشار السريع.",
+              "جمعت بين الحروف المتحركة والحبر الزيتي والمكبس.",
+              "سرّعت الإصلاح الديني وانتشار العلوم في أوروبا.",
+              "مرتبطة بيوهان جوتنبرج في القرن الخامس عشر.",
+              "اختراع المطبعة."
+            ]
+          },
+          {
+            answer: "إعلان استقلال الولايات المتحدة",
+            aliases: ["استقلال امريكا", "declaration of independence"],
+            famousLastOnly: false,
+            clues: [
+              "وثيقة صيغت لتبرير الانفصال أمام الرأي العام الدولي.",
+              "استندت إلى لغة الحقوق الطبيعية والعقد الاجتماعي.",
+              "أُقرت في فيلادلفيا في يوليو 1776.",
+              "بداية دولة جديدة في أمريكا الشمالية.",
+              "مرتبطة بـ 4 يوليو."
+            ]
+          },
+          {
+            answer: "افتتاح قناة السويس",
+            aliases: ["افتتاح قناة السويس", "opening of suez canal"],
+            famousLastOnly: false,
+            clues: [
+              "اختصرت طريق التجارة بين أوروبا وآسيا آلاف الأميال البحرية.",
+              "رافقها احتفال فني وأدبي ضخم في الإسماعيلية.",
+              "حفرها استغرق نحو عشر سنوات وسط تحديات هندسية.",
+              "حدث في نوفمبر 1869.",
+              "ربط البحر المتوسط بالبحر الأحمر."
+            ]
+          },
+          {
+            answer: "معاهدة فرساي",
+            aliases: ["معاهدة فرساي", "treaty of versailles"],
+            famousLastOnly: false,
+            clues: [
+              "فرضت تعويضات وقيوداً عسكرية قاسية على دولة مهزومة.",
+              "تُذكر غالباً كبذرة لتوترات اقتصادية وسياسية لاحقة.",
+              "أنهت رسمياً حالة الحرب بعد الحرب العالمية الأولى.",
+              "وُقّعت في قصر فرنسي عام 1919.",
+              "اسمها فرساي."
+            ]
+          }
+        ],
+        niche: [
+          {
+            answer: "أزمة صواريخ كوبا",
+            aliases: ["ازمة كوبا", "cuban missile crisis"],
+            famousLastOnly: false,
+            clues: [
+              "ثلاثة عشر يوماً من التوتر النووي كادت تنهي المواجهة إلى حرب شاملة.",
+              "صور استطلاع جوي كشفت مواقع إطلاق على بعد أميال من الساحل.",
+              "حُلّت بحصار بحري ومفاوضات سرية شملت مواقع في تركيا.",
+              "حدثت في أكتوبر 1962.",
+              "أخطر أزمة في الحرب الباردة."
+            ]
+          },
+          {
+            answer: "معاهدة كامب ديفيد",
+            aliases: ["كامب ديفيد", "camp david accords"],
+            famousLastOnly: false,
+            clues: [
+              "مفاوضات مغلقة استمرت نحو أسبوعين برعاية أمريكية.",
+              "مهّدت لاتفاق سلام ثنائي أعاد سيناء كاملة.",
+              "وُقّعت في منتجع رئاسي بولاية ماريلاند عام 1978.",
+              "مرتبطة بالسادات وبيغن وكارتر.",
+              "اسمها كامب ديفيد."
+            ]
+          },
+          {
+            answer: "مؤتمر باندونغ",
+            aliases: ["باندونغ", "bandung conference"],
+            famousLastOnly: false,
+            clues: [
+              "جمع دولاً آسيوية وأفريقية حديثة الاستقلال خارج القطبين.",
+              "شكّل نواة فكرية لحركة عدم الانحياز.",
+              "عُقد في إندونيسيا عام 1955.",
+              "شارك فيه قادة مثل نهرو وعبد الناصر وسوكارنو.",
+              "اسمها باندونغ."
+            ]
+          },
+          {
+            answer: "معاهدة قادش",
+            aliases: ["صلح قادش", "treaty of kadesh"],
+            famousLastOnly: false,
+            clues: [
+              "أقدم معاهدة سلام مكتوبة معروفة في التاريخ البشري.",
+              "جاءت بعد صدام عسكري كبير حول النفوذ في بلاد الشام.",
+              "أبرمها رمسيس الثاني مع الحيثيين.",
+              "تُعرف أيضاً بالمعاهدة الفضية.",
+              "حدثت في القرن الثالث عشر قبل الميلاد."
+            ]
+          }
+        ]
+      }
+    };
+
+    const CATEGORY_LABELS = {
+      celebrities: "مشاهير",
+      food: "أكلات",
+      jobs: "مهن ووظائف",
+      historical: "أحداث تاريخية"
+    };
+
+    const ROUND_QUOTA = { popular: 2, mid: 6, niche: 4 };
+    const CLUE_POINTS = [500, 400, 300, 200, 100];
+    const TEAM_PALETTE = [
+      { bg: "from-[#fff1f2] to-[#ffe4e6]", border: "border-[#FF5E62]/35", badge: "bg-[#FF5E62]", text: "text-[#FF5E62]" },
+      { bg: "from-[#f5f3ff] to-[#ede9fe]", border: "border-[#7B61FF]/35", badge: "bg-[#7B61FF]", text: "text-[#7B61FF]" },
+      { bg: "from-amber-50 to-yellow-100/70", border: "border-amber-400/45", badge: "bg-amber-500", text: "text-amber-700" },
+      { bg: "from-emerald-50 to-teal-100/70", border: "border-emerald-400/45", badge: "bg-emerald-600", text: "text-emerald-700" },
+      { bg: "from-sky-50 to-cyan-100/70", border: "border-sky-400/45", badge: "bg-sky-600", text: "text-sky-700" },
+      { bg: "from-fuchsia-50 to-pink-100/70", border: "border-fuchsia-400/45", badge: "bg-fuchsia-600", text: "text-fuchsia-700" }
+    ];
+
+    // App State
+    let selectedCategory = "celebrities";
+    let teams = [
+      { id: 1, name: "الفريق 1", score: 0, lockedForClue: false },
+      { id: 2, name: "الفريق 2", score: 0, lockedForClue: false }
+    ];
+    let roundDeck = [];
+    let qIndex = 0;
+    let clueIndex = 0;
+    let timeLeft = 60;
+    let timerInterval = null;
+    let timerPaused = false;
+    let questionSolved = false;
+    let answerRevealed = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let usedKeys = new Set();
+
+    // =========================================================================
+    // AUDIO: 2-SECOND DRUMROLL + VERDICT SFX (Web Audio API)
+    // =========================================================================
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playDrumroll(durationMs = 2000) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const totalSec = durationMs / 1000;
+      const bufferSize = Math.floor(ctx.sampleRate * totalSec);
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(340, now);
+      filter.frequency.exponentialRampToValueAtTime(980, now + totalSec);
+      filter.Q.value = 1.4;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.32, now + totalSec * 0.85);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + totalSec);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + totalSec);
+    }
+
+    function playVerdictSound(isCorrect) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = isCorrect ? [523.25, 659.25, 783.99, 1046.5] : [260, 195];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isCorrect ? "triangle" : "sawtooth";
+        osc.frequency.setValueAtTime(freq, now + i * 0.11);
+        gain.gain.setValueAtTime(0.14, now + i * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + (isCorrect ? 0.26 : 0.35));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.11);
+        osc.stop(now + i * 0.11 + (isCorrect ? 0.28 : 0.37));
+      });
+    }
+
+    // =========================================================================
+    // FORGIVING ANSWER MATCHER (Spelling + Celebrity Last-Name Rule)
+    // =========================================================================
+    function normalizeText(str = "") {
+      return str
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, "") // tashkeel
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/[^\p{L}\p{N}\s]/gu, " ")
+        .replace(/\bال(?=\p{L}{2,})/gu, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function fuzzyEqual(a, b) {
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const maxLen = Math.max(a.length, b.length);
+      if (maxLen <= 3) return a === b;
+      const allowed = maxLen >= 8 ? 2 : 1;
+      return levenshtein(a, b) <= allowed;
+    }
+
+    function evaluateGuess(rawGuess, item) {
+      const guessNorm = normalizeText(rawGuess);
+      if (!guessNorm) return false;
+
+      const guessTokens = guessNorm.split(" ").filter(Boolean);
+
+      // Celebrity first-name mismatch check
+      if (selectedCategory === "celebrities" && Array.isArray(item.firstNames) && item.firstNames.length) {
+        const validFirsts = item.firstNames.map(normalizeText);
+        const validLasts = (item.lastNames || []).map(normalizeText);
+        if (guessTokens.length >= 2) {
+          const gFirst = guessTokens[0];
+          const gLast = guessTokens[guessTokens.length - 1];
+          const firstMatches = validFirsts.some(f => fuzzyEqual(gFirst, f));
+          const lastMatches = validLasts.some(l => fuzzyEqual(gLast, l));
+          if (!firstMatches && lastMatches) {
+            return false; // wrong first name stated
+          }
+        }
+      }
+
+      const candidates = [item.answer, ...(item.aliases || [])].map(normalizeText);
+      if (candidates.some(c => fuzzyEqual(guessNorm, c))) return true;
+
+      // Celebrity last-name-only rule for very famous figures
+      if (selectedCategory === "celebrities" && item.famousLastOnly && Array.isArray(item.lastNames)) {
+        const validLasts = item.lastNames.map(normalizeText);
+        if (guessTokens.length === 1 && validLasts.some(l => fuzzyEqual(guessTokens[0], l))) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    // =========================================================================
+    // DECK BUILDER (2 Easy · 6 Mid · 4 Niche)
+    // =========================================================================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickTier(cat, tier, quota) {
+      const pool = QUESTION_BANK[cat]?.[tier] || [];
+      let available = pool.filter(q => !usedKeys.has(`${cat}:${tier}:${q.answer}`));
+      if (available.length < quota) {
+        pool.forEach(q => usedKeys.delete(`${cat}:${tier}:${q.answer}`));
+        available = [...pool];
+      }
+      const chosen = shuffle(available).slice(0, quota);
+      chosen.forEach(q => usedKeys.add(`${cat}:${tier}:${q.answer}`));
+      return chosen.map(q => ({ ...q, tier }));
+    }
+
+    function buildRoundDeck(cat) {
+      const items = [
+        ...pickTier(cat, "popular", ROUND_QUOTA.popular),
+        ...pickTier(cat, "mid", ROUND_QUOTA.mid),
+        ...pickTier(cat, "niche", ROUND_QUOTA.niche)
+      ];
+      roundDeck = shuffle(items);
+      qIndex = 0;
+    }
+
+    // =========================================================================
+    // NAVIGATION & SCREENS
+    // =========================================================================
+    function showScreen(id) {
+      ["introScreen", "teamsScreen", "orientationScreen", "gameScreen"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+      const inGame = id === "gameScreen";
+      document.getElementById("roundPill").classList.toggle("hidden", !inGame);
+      document.getElementById("tierPill").classList.toggle("hidden", !inGame);
+    }
+
+    document.querySelectorAll(".cat-card").forEach(card => {
+      card.addEventListener("click", () => {
+        selectedCategory = card.dataset.cat;
+        document.querySelectorAll(".cat-card").forEach(c => {
+          const active = c.dataset.cat === selectedCategory;
+          c.className = active
+            ? "cat-card group p-5 rounded-3xl border-2 border-[#7B61FF] bg-[#f5f3ff] shadow-md transition flex flex-col justify-between"
+            : "cat-card group p-5 rounded-3xl border-2 border-[#282240]/10 bg-white hover:border-[#7B61FF]/40 transition flex flex-col justify-between";
+        });
+      });
+    });
+
+    function renderTeamsSetup() {
+      document.getElementById("selectedCatBadge").textContent = `الفئة المختارة: ${CATEGORY_LABELS[selectedCategory]}`;
+      const list = document.getElementById("teamsList");
+      list.innerHTML = "";
+      teams.forEach((t, idx) => {
+        const pal = TEAM_PALETTE[idx % TEAM_PALETTE.length];
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-2xl bg-gradient-to-br ${pal.bg} border-2 ${pal.border} flex items-center gap-3`;
+        card.innerHTML = `
+          <span class="px-2.5 py-1 rounded-xl ${pal.badge} text-white text-xs font-black shrink-0">فريق ${idx + 1}</span>
+          <input type="text" value="${t.name}" data-team-idx="${idx}"
+            class="team-name-input flex-1 bg-white/85 px-3 py-2 rounded-xl font-extrabold text-sm focus:outline-none focus:ring-2 focus:ring-[#7B61FF]/40" />
+          ${teams.length > 2 ? `<button type="button" data-remove-idx="${idx}" class="remove-team-btn px-2.5 py-1.5 rounded-xl bg-white text-rose-600 text-xs font-black hover:bg-rose-50">حذف</button>` : ""}
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll(".team-name-input").forEach(inp => {
+        inp.addEventListener("input", e => {
+          const i = Number(e.target.dataset.teamIdx);
+          teams[i].name = e.target.value.trim() || `الفريق ${i + 1}`;
+        });
+      });
+
+      list.querySelectorAll(".remove-team-btn").forEach(btn => {
+        btn.addEventListener("click", e => {
+          const i = Number(e.target.dataset.removeIdx);
+          teams.splice(i, 1);
+          renderTeamsSetup();
+        });
+      });
+    }
+
+    document.getElementById("toTeamsBtn").addEventListener("click", () => {
+      renderTeamsSetup();
+      showScreen("teamsScreen");
+    });
+
+    document.getElementById("addTeamBtn").addEventListener("click", () => {
+      if (teams.length >= 6) return;
+      teams.push({ id: Date.now(), name: `الفريق ${teams.length + 1}`, score: 0, lockedForClue: false });
+      renderTeamsSetup();
+    });
+
+    document.getElementById("backToIntroBtn").addEventListener("click", () => showScreen("introScreen"));
+    document.getElementById("toOrientationBtn").addEventListener("click", () => showScreen("orientationScreen"));
+    document.getElementById("backToTeamsBtn").addEventListener("click", () => {
+      renderTeamsSetup();
+      showScreen("teamsScreen");
+    });
+
+    document.getElementById("homeBtn").addEventListener("click", () => {
+      stopTimer();
+      showScreen("introScreen");
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊 الصوت: شغال" : "🔇 الصوت: مكتوم";
+    });
+
+    // =========================================================================
+    // GAMEPLAY LOOP
+    // =========================================================================
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function startClueTimer() {
+      stopTimer();
+      timeLeft = 60;
+      timerPaused = false;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (timerPaused || questionSolved || answerRevealed) return;
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          stopTimer();
+          showBanner("انتهت الدقيقة من غير تخمين! ممكن تنتقل للتلميح التالي أو تكشف الإجابة.", "bg-amber-100 text-amber-900 border border-amber-300");
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      document.getElementById("timerText").textContent = `${Math.max(0, timeLeft)}s`;
+      document.getElementById("timerBar").style.width = `${(Math.max(0, timeLeft) / 60) * 100}%`;
+    }
+
+    function showBanner(msg, classes) {
+      const el = document.getElementById("verdictBanner");
+      el.className = `rounded-2xl p-4 mb-5 text-center font-black text-sm sm:text-base anim-pop ${classes}`;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function loadQuestion() {
+      const q = roundDeck[qIndex];
+      if (!q) return;
+      clueIndex = 0;
+      questionSolved = false;
+      answerRevealed = false;
+      teams.forEach(t => (t.lockedForClue = false));
+      document.getElementById("verdictBanner").classList.add("hidden");
+      document.getElementById("roundPill").textContent = `سؤال ${qIndex + 1} / ${roundDeck.length}`;
+      const tierLabel = q.tier === "popular" ? "EASY / POPULAR" : q.tier === "niche" ? "NICHE" : "MID";
+      document.getElementById("tierPill").textContent = tierLabel;
+      renderClue();
+      renderGuessBoxes();
+      renderScoreboard();
+      startClueTimer();
+    }
+
+    function renderClue() {
+      const q = roundDeck[qIndex];
+      const pts = CLUE_POINTS[clueIndex] || 100;
+      document.getElementById("clueStepBadge").textContent = `تلميح ${clueIndex + 1} / 5`;
+      document.getElementById("cluePointsBadge").textContent = `${pts} نقطة`;
+      document.getElementById("clueText").textContent = q.clues[clueIndex];
+
+      const hist = document.getElementById("historyClues");
+      if (clueIndex > 0) {
+        hist.innerHTML = q.clues.slice(0, clueIndex).map((c, i) =>
+          `<div class="text-xs text-[#585070]"><span class="font-black text-[#7B61FF]">تلميح ${i + 1}:</span> ${c}</div>`
+        ).join("");
+        hist.classList.remove("hidden");
+      } else {
+        hist.classList.add("hidden");
+      }
+      document.getElementById("nextClueBtn").disabled = clueIndex >= 4 || questionSolved || answerRevealed;
+    }
+
+    function renderGuessBoxes() {
+      const grid = document.getElementById("guessBoxesGrid");
+      grid.innerHTML = "";
+      teams.forEach((t, idx) => {
+        const pal = TEAM_PALETTE[idx % TEAM_PALETTE.length];
+        const locked = t.lockedForClue || questionSolved || answerRevealed;
+        const box = document.createElement("div");
+        box.id = `guessCard-${t.id}`;
+        box.className = `p-4 rounded-2xl border-2 ${locked ? "bg-slate-100 border-slate-300 opacity-75" : `bg-gradient-to-br ${pal.bg} ${pal.border}`} transition`;
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-black ${pal.text}">${t.name}</span>
+            <span class="text-[11px] font-extrabold ${t.lockedForClue ? "text-rose-600" : "text-emerald-700"}">
+              ${t.lockedForClue ? "🔒 مقفول للتلميح ده" : "جاهز للبازر"}
+            </span>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="guessInput-${t.id}" ${locked ? "disabled" : ""} placeholder="اكتب التخمين..."
+              class="flex-1 bg-white px-3 py-2.5 rounded-xl text-sm font-bold border border-[#282240]/15 focus:outline-none focus:ring-2 focus:ring-[#7B61FF]/40 disabled:bg-slate-200" />
+            <button type="button" data-submit-team="${t.id}" ${locked ? "disabled" : ""}
+              class="submit-guess-btn px-4 py-2.5 rounded-xl ${pal.badge} text-white text-xs font-black shadow hover:brightness-105 active:scale-95 transition disabled:opacity-40">
+              إرسال
+            </button>
+          </div>
+        `;
+        grid.appendChild(box);
+      });
+
+      grid.querySelectorAll(".submit-guess-btn").forEach(btn => {
+        btn.addEventListener("click", () => handleTeamGuess(Number(btn.dataset.submitTeam)));
+      });
+      teams.forEach(t => {
+        const inp = document.getElementById(`guessInput-${t.id}`);
+        if (inp) {
+          inp.addEventListener("keydown", e => {
+            if (e.key === "Enter" && !inp.disabled) handleTeamGuess(t.id);
+          });
+        }
+      });
+    }
+
+    function handleTeamGuess(teamId) {
+      if (questionSolved || answerRevealed) return;
+      const team = teams.find(t => t.id === teamId);
+      const inp = document.getElementById(`guessInput-${teamId}`);
+      if (!team || team.lockedForClue || !inp) return;
+      const guess = inp.value.trim();
+      if (!guess) return;
+
+      const q = roundDeck[qIndex];
+      const pts = CLUE_POINTS[clueIndex] || 100;
+      const card = document.getElementById(`guessCard-${teamId}`);
+
+      // 2-second drumroll before reveal
+      timerPaused = true;
+      const overlay = document.getElementById("drumOverlay");
+      document.getElementById("drumTeamName").textContent = team.name;
+      overlay.classList.remove("hidden");
+      playDrumroll(2000);
+
+      setTimeout(() => {
+        overlay.classList.add("hidden");
+        const correct = evaluateGuess(guess, q);
+        playVerdictSound(correct);
+
+        if (correct) {
+          questionSolved = true;
+          stopTimer();
+          team.score += pts;
+          card.classList.add("anim-win", "ring-4", "ring-emerald-400");
+          showBanner(`🎉 إجابة صحيحة من ${team.name}! (+${pts} نقطة) — الإجابة: ${q.answer}`, "bg-emerald-100 text-emerald-900 border border-emerald-400");
+          renderScoreboard(teamId, pts);
+          renderGuessBoxes();
+        } else {
+          team.lockedForClue = true;
+          timerPaused = false;
+          card.classList.add("anim-shake", "ring-4", "ring-rose-400");
+          showBanner(`❌ تخمين خاطئ من ${team.name} — تم قفل خانته للتلميح الحالي.`, "bg-rose-100 text-rose-900 border border-rose-300");
+          renderGuessBoxes();
+        }
+      }, 2000);
+    }
+
+    function renderScoreboard(popTeamId = null, delta = 0) {
+      const list = document.getElementById("scoreboardList");
+      const maxScore = Math.max(...teams.map(t => t.score));
+      const leaders = teams.filter(t => t.score === maxScore && maxScore > 0);
+      document.getElementById("leaderText").textContent = leaders.length === 1
+        ? `👑 المتصدر: ${leaders[0].name}`
+        : "تعادل — المنافسة مشتعلة!";
+
+      list.innerHTML = "";
+      teams.forEach((t, idx) => {
+        const pal = TEAM_PALETTE[idx % TEAM_PALETTE.length];
+        const isLeader = maxScore > 0 && t.score === maxScore;
+        const row = document.createElement("div");
+        row.className = `relative p-4 rounded-2xl bg-gradient-to-br ${pal.bg} border-2 ${isLeader ? "border-amber-400 ring-2 ring-amber-300" : pal.border}`;
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-sm font-black ${pal.text}">${t.name} ${isLeader ? "👑" : ""}</span>
+            <div class="flex items-center gap-1.5">
+              ${t.lockedForClue ? `<button type="button" data-unlock="${t.id}" class="unlock-btn text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-rose-600 border border-rose-200">فك القفل</button>` : ""}
+              <button type="button" data-adj-team="${t.id}" data-adj="-100" class="adj-btn w-7 h-7 rounded-lg bg-white text-xs font-black">-100</button>
+              <button type="button" data-adj-team="${t.id}" data-adj="100" class="adj-btn w-7 h-7 rounded-lg ${pal.badge} text-white text-xs font-black">+100</button>
+            </div>
+          </div>
+          <div class="relative inline-block">
+            <span class="text-3xl font-black ${pal.text} tabular-nums ${popTeamId === t.id ? "anim-win" : ""}">${t.score}</span>
+            ${popTeamId === t.id && delta ? `<span class="delta-float absolute -top-2 -left-12 text-sm font-black text-emerald-700">+${delta}</span>` : ""}
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll(".unlock-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const t = teams.find(x => x.id === Number(btn.dataset.unlock));
+          if (t) { t.lockedForClue = false; renderGuessBoxes(); renderScoreboard(); }
+        });
+      });
+
+      list.querySelectorAll(".adj-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const t = teams.find(x => x.id === Number(btn.dataset.adjTeam));
+          if (t) { t.score += Number(btn.dataset.adj); renderScoreboard(); }
+        });
+      });
+
+      const counts = roundDeck.reduce((acc, x) => ({ ...acc, [x.tier]: (acc[x.tier] || 0) + 1 }), {});
+      document.getElementById("poolCountText").textContent =
+        `توزيع الجولة: ${counts.popular || 0} Easy · ${counts.mid || 0} Mid · ${counts.niche || 0} Niche`;
+    }
+
+    document.getElementById("startGameBtn").addEventListener("click", () => {
+      buildRoundDeck(selectedCategory);
+      document.getElementById("headerSubtitle").textContent = `الفئة: ${CATEGORY_LABELS[selectedCategory]}`;
+      showScreen("gameScreen");
+      loadQuestion();
+    });
+
+    document.getElementById("nextClueBtn").addEventListener("click", () => {
+      if (clueIndex < 4) {
+        clueIndex++;
+        teams.forEach(t => (t.lockedForClue = false));
+        document.getElementById("verdictBanner").classList.add("hidden");
+        renderClue();
+        renderGuessBoxes();
+        renderScoreboard();
+        startClueTimer();
+      }
+    });
+
+    document.getElementById("revealAnswerBtn").addEventListener("click", () => {
+      answerRevealed = true;
+      stopTimer();
+      const q = roundDeck[qIndex];
+      showBanner(`💡 الإجابة الصحيحة: ${q.answer}`, "bg-[#7B61FF]/15 text-[#282240] border border-[#7B61FF]/40");
+      renderGuessBoxes();
+    });
+
+    document.getElementById("nextQuestionBtn").addEventListener("click", () => {
+      qIndex = (qIndex + 1) % roundDeck.length;
+      loadQuestion();
+    });
+
+    document.getElementById("newSetBtn").addEventListener("click", () => {
+      buildRoundDeck(selectedCategory);
+      loadQuestion();
+    });
+
+    document.getElementById("toggleTimerBtn").addEventListener("click", () => {
+      timerPaused = !timerPaused;
+    });
+
+    document.getElementById("resetScoresBtn").addEventListener("click", () => {
+      teams.forEach(t => (t.score = 0));
+      renderScoreboard();
+    });
+  </script>
+</body>
+</html>
